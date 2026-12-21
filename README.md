@@ -80,4 +80,4 @@ tensorflowjs_converter --input_format=keras lstm_model.keras models/lstm
 - **Vercel Live Demo:** https://rooster-pigeon-rnn-lstm-vercel-three.vercel.app  
 - **Trained Model Weights (Drive):** https://drive.google.com/drive/folders/1Im1v8CQEzMzAy__NiL9vWYGQdIUvzpWG?usp=sharing  
 - **Project Report (PDF):** https://drive.google.com/file/d/1uDMrFYTMJt3iqjusgWs5pEAGR74F-PDn/view?usp=sharing
-- **Presentation Video (YouTube):** https://youtu.be/TQh1oPQ1Id0
+- **Presentation Video (YouTube):** https://www.youtube.com/watch?v=TQh1oPQ1Id0
