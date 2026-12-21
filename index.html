@@ -163,10 +163,10 @@
       <div class="btn-row">
         <a class="btn" href="/README.md" target="_blank">View README</a>
         <a class="btn secondary" href="#" target="_blank" rel="noopener noreferrer">YouTube Video</a>
-        <a class="btn secondary" href="#" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a class="btn secondary" href="https://github.com/emwasayyy/rooster-pigeon-rnn-lstm-vercel" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
         <a class="btn secondary" href="https://drive.google.com/drive/folders/1E4AzB4EPuMQ5bczxTejZ2s0moncJtGzL?usp=sharing" target="_blank">Google Drive Dataset (8,717 Images)</a>
         <a class="btn secondary" href="#" target="_blank">Download Trained Models & Weights (.keras / .h5)</a>
-        <a class="btn secondary" href="#" target="_blank">Download Project Report (PDF)</a>
+        <a class="btn secondary" href="/report/PartB_Report.pdf" target="_blank">Download Project Report (PDF)</a>
       </div>
     </div>
 
@@ -187,7 +187,7 @@
         </div>
         <div>
           <h3>Prediction Results</h3>
-          <div id="predictionResult" class="result-box">Loading TensorFlow.js graph models into browser memory...</div>
+          <div id="predictionResult" class="result-box">Loading TensorFlow.js layers models into browser memory...</div>
         </div>
       </div>
     </div>
@@ -224,18 +224,24 @@
   </div>
 
   <script>
-    let rnnModel = null, lstmModel = null;
+    let rnnModel = null;
+    let lstmModel = null;
+    let loadError = null;
     const statusBox = document.getElementById('predictionResult');
     const previewImg = document.getElementById('preview');
     const IMG_SIZE = 64;
 
     async function loadModels() {
       try {
-        rnnModel = await tf.loadGraphModel('/models/rnn/model.json');
-        lstmModel = await tf.loadGraphModel('/models/lstm/model.json');
+        rnnModel = await tf.loadLayersModel('/models/rnn/model.json');
+        lstmModel = await tf.loadLayersModel('/models/lstm/model.json');
+        console.log("RNN input shape:", rnnModel.inputs[0].shape);
+        console.log("LSTM input shape:", lstmModel.inputs[0].shape);
         statusBox.innerHTML = "✅ Both models successfully loaded! Upload an image of a Rooster or Pigeon and click <strong>Classify Image</strong>.";
       } catch (err) {
-        statusBox.innerHTML = "⚠️ Model loading note: " + err.message;
+        loadError = err.message;
+        console.error("Model loading error:", err);
+        statusBox.innerHTML = "⚠️ Model loading error: " + err.message;
       }
     }
     loadModels();
@@ -248,6 +254,14 @@
     });
 
     async function runInference() {
+      if (loadError) {
+        statusBox.innerHTML = "⚠️ Cannot run inference because models failed to load: " + loadError;
+        return;
+      }
+      if (!rnnModel || !lstmModel) {
+        statusBox.innerHTML = "Models are still loading, please wait a moment and try again.";
+        return;
+      }
       if (!previewImg.src || previewImg.style.display === 'none') {
         statusBox.innerHTML = "Please upload an image first.";
         return;
@@ -265,35 +279,37 @@
       let outputHTML = "";
 
       try {
-        if ((choice === 'both' || choice === 'rnn') && rnnModel) {
+        if (choice === 'both' || choice === 'rnn') {
           const prediction = rnnModel.predict(tensor);
           const data = await prediction.data();
           const probPigeon = Number(data[0]);
           const probRooster = 1 - probPigeon;
           const label = probPigeon >= 0.5 ? "Pigeon" : "Rooster";
           const conf = (Math.max(probRooster, probPigeon) * 100).toFixed(2);
-          outputHTML += `<p><strong>Basic RNN:</strong> ${label} (${conf}% confidence)<br/><small>Rooster: ${(probRooster*100).toFixed(1)}% | Pigeon: ${(probPigeon*100).toFixed(1)}%</small></p>`;
+          outputHTML += `<p><strong>Basic RNN:</strong> ${label} (${conf}% confidence)<br/><small>Rooster: ${(probRooster * 100).toFixed(1)}% | Pigeon: ${(probPigeon * 100).toFixed(1)}%</small></p>`;
           prediction.dispose();
         }
 
-        if ((choice === 'both' || choice === 'lstm') && lstmModel) {
+        if (choice === 'both' || choice === 'lstm') {
           const predictionLSTM = lstmModel.predict(tensor);
           const dataLSTM = await predictionLSTM.data();
           const probPigeonLSTM = Number(dataLSTM[0]);
           const probRoosterLSTM = 1 - probPigeonLSTM;
           const labelLSTM = probPigeonLSTM >= 0.5 ? "Pigeon" : "Rooster";
           const confLSTM = (Math.max(probRoosterLSTM, probPigeonLSTM) * 100).toFixed(2);
-          outputHTML += `<p><strong>LSTM:</strong> ${labelLSTM} (${confLSTM}% confidence)<br/><small>Rooster: ${(probRoosterLSTM*100).toFixed(1)}% | Pigeon: ${(probPigeonLSTM*100).toFixed(1)}%</small></p>`;
+          outputHTML += `<p><strong>LSTM:</strong> ${labelLSTM} (${confLSTM}% confidence)<br/><small>Rooster: ${(probRoosterLSTM * 100).toFixed(1)}% | Pigeon: ${(probPigeonLSTM * 100).toFixed(1)}%</small></p>`;
           predictionLSTM.dispose();
         }
 
         outputHTML += `<p><small>Note: given the near-chance test accuracy documented above, individual predictions here should be read as a demo of the pipeline, not as reliable classifications.</small></p>`;
       } catch (e) {
+        console.error("Inference error:", e);
         outputHTML = "Inference Error: " + e.message;
+      } finally {
+        tensor.dispose();
       }
 
-      tensor.dispose();
-      statusBox.innerHTML = outputHTML || "Models are still loading, please wait a moment and try again.";
+      statusBox.innerHTML = outputHTML;
     }
   </script>
 </body>
