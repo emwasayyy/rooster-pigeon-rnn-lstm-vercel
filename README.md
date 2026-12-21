@@ -2,7 +2,7 @@
 
 **Student:** Muhammad Wasay Rafiq (SU92-BCSFM-F24-002) **Instructor:** Dr. Munir Ahmad **Institution:** Superior University Lahore
 
-**Live demo:** *add your Vercel URL here* **Part A repository:** [https\://github.com/emwasayyy/rooster-pigeon-cnn-vercel](https://github.com/emwasayyy/rooster-pigeon-cnn-vercel)
+**Live demo:** https://rooster-pigeon-cnn-vercel.vercel.app **Part A repository:** [https\://github.com/emwasayyy/rooster-pigeon-cnn-vercel](https://github.com/emwasayyy/rooster-pigeon-cnn-vercel)
 
 ---
 
